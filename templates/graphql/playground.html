@@ -6,32 +6,57 @@
   <title>GraphQL Playground</title>
   <link rel="shortcut icon" href="https://cdn.jsdelivr.net/npm/graphql-playground-react@1.7.22/build/favicon.png" />
 
+  <!--
+    The stylesheet starts with media="print" so it does not block first paint;
+    the boot script below flips it to media="all" once it has loaded, right
+    before mounting the playground, so the app never renders unstyled.
+  -->
   <link
+    id="playground-css"
     rel="stylesheet"
+    media="print"
     href="https://cdn.jsdelivr.net/npm/@saleor/graphql-playground@3.0.0/dist/umd/index.css"
     integrity="sha512-6yzktgk11EmjCnuWTl0+FImf6MG3c+mqrO33bCiwaeouI5RoAJKSyKmLGFAYt44jRtr/bgkjqvRUxay3Ih05cw=="
     crossorigin="anonymous"
   />
   <!-- sha256-Y/huXlwoYkVyQlxwSVcCi1RCDGDCSVBzDt0hYP9qlTc= is inline css added by the playground when opening settings -->
-  <!-- sha256-hM8ziVmFsNZhvY3EjvTholqPBoYTMv/3+1nOBhZrL+c= is the inline code below -->
-  <meta http-equiv="content-security-policy" content="default-src 'none'; connect-src {{ api_url }} {{ plugins_url }}; script-src https://cdn.jsdelivr.net/npm/@saleor/graphql-playground@3.0.0/dist/umd/index.js 'sha256-hM8ziVmFsNZhvY3EjvTholqPBoYTMv/3+1nOBhZrL+c='; style-src https://cdn.jsdelivr.net/npm/@saleor/graphql-playground@3.0.0/dist/umd/index.css 'sha256-Y/huXlwoYkVyQlxwSVcCi1RCDGDCSVBzDt0hYP9qlTc='; font-src 'self' data:; img-src data: https://cdn.jsdelivr.net/npm/graphql-playground-react@1.7.22/build/favicon.png" />
+  <!-- sha256-hhMtjklH6TYsQ3TVCk02yCNoMwusIAB7OQ2r0S4OsUQ= is the inline boot-shell css below -->
+  <!-- sha256-80cxw6jKxXhqoepeMfkwl8TUNdDzsuYoirB2j5zGJKU= is the inline boot script below -->
+  <meta http-equiv="content-security-policy" content="default-src 'none'; connect-src {{ api_url }} {{ plugins_url }}; script-src https://cdn.jsdelivr.net/npm/@saleor/graphql-playground@3.0.0/dist/umd/index.js 'sha256-80cxw6jKxXhqoepeMfkwl8TUNdDzsuYoirB2j5zGJKU='; style-src https://cdn.jsdelivr.net/npm/@saleor/graphql-playground@3.0.0/dist/umd/index.css 'sha256-Y/huXlwoYkVyQlxwSVcCi1RCDGDCSVBzDt0hYP9qlTc=' 'sha256-hhMtjklH6TYsQ3TVCk02yCNoMwusIAB7OQ2r0S4OsUQ='; font-src 'self' data:; img-src data: https://cdn.jsdelivr.net/npm/graphql-playground-react@1.7.22/build/favicon.png" />
   <meta name="robots" content="noindex, nofollow">
+  <style>html{background:#0b0d11}#boot-shell{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#e5e7e9;text-align:center;padding:0 16px}#boot-shell h1{font-size:42px;font-weight:600;margin:0 0 12px}#boot-shell p{font-size:17px;color:#8b949e;margin:0}</style>
 </head>
 <body>
-  <div id="root" data-endpoint="{{ api_url }}" {% if query %}data-query="{{ query }}"{% endif %}></div>
+  <div id="root" data-endpoint="{{ api_url }}" {% if query %}data-query="{{ query }}"{% endif %}>
+    <div id="boot-shell">
+      <h1>GraphQL Playground</h1>
+      <p>Loading the API explorer&hellip;</p>
+    </div>
+  </div>
   <script
     src="https://cdn.jsdelivr.net/npm/@saleor/graphql-playground@3.0.0/dist/umd/index.js"
     integrity="sha512-xbGZvNZugfiqQdC42yV5/CDwkcGReW4Jo5v39eWOG6Y63fQuhb/NulSUIH4oWIJxbZOKAdQbgMxwkOEt0U++bA=="
-    crossorigin="anonymous">
+    crossorigin="anonymous"
+    defer>
   </script>
 
-  {# sha256-hM8ziVmFsNZhvY3EjvTholqPBoYTMv/3+1nOBhZrL+c= #}
+  {# sha256-80cxw6jKxXhqoepeMfkwl8TUNdDzsuYoirB2j5zGJKU= #}
   <script type="module">
     const root = document.querySelector("#root");
     const endpoint = root.dataset.endpoint;
     const query = root.dataset.query;
+    const stylesheet = document.querySelector("#playground-css");
 
-    createPlayground(root, { query, endpoint });
+    const boot = () => {
+      stylesheet.media = "all";
+      createPlayground(root, { query, endpoint });
+    };
+    if (stylesheet.sheet) {
+      boot();
+    } else {
+      stylesheet.addEventListener("load", boot, { once: true });
+      stylesheet.addEventListener("error", boot, { once: true });
+    }
   </script>
 </body>
 </html>
